@@ -4,10 +4,12 @@ A **Raspberry Pi / ARM64** packaging of [Outline Server](https://github.com/Outl
 
 For an AWS EC2 x86_64 deployment, see [ec2/README.md](ec2/README.md) and use `sudo ./ec2/install.sh`.
 
+详细中文说明请参阅 [INSTALL_CN.md](INSTALL_CN.md)。
+
 The public EC2 bootstrap command is:
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r5/ec2/bootstrap.sh)"
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)"
 ```
 
 Official `quay.io/outline/shadowbox` images are **x86_64 only**, and the official installer refuses non-x86 hosts. This project:

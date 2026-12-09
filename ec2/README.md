@@ -38,10 +38,10 @@ For VPC targets, their security groups must also allow traffic from this EC2 ins
 For a new EC2 instance, use the version-pinned one-line installer:
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r5/ec2/bootstrap.sh)"
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)"
 ```
 
-It downloads the tagged source to `/opt/outline-server-installer-v1.12.3-r5`, then starts the EC2 installer. The public IP is auto-detected; arguments after `--` are forwarded to `ec2/install.sh`, including `--rebuild` for an in-place image upgrade.
+It downloads the tagged source to `/opt/outline-server-installer-v1.12.3-r6`, then starts the EC2 installer. The public IP is auto-detected; arguments after `--` are forwarded to `ec2/install.sh`, including `--rebuild` for an in-place image upgrade.
 
 Alternatively, copy the EC2 installer archive to the instance and run:
 
