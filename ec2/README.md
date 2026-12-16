@@ -10,7 +10,7 @@ This installer builds the patched Outline Server image natively on an x86_64 EC2
 ## Supported EC2 hosts
 
 - Architecture: `x86_64` / `amd64` (for example, t3, t3a, c5, m5, or m7i; do not use Graviton/t4g)
-- OS: Ubuntu, Debian, Amazon Linux 2, or Amazon Linux 2023
+- OS: Ubuntu, Debian, or Amazon Linux 2023. On-instance builds require glibc 2.28 or newer.
 - Memory: 4 GB or more recommended for an on-instance build
 - Disk: at least 20 GB free
 
@@ -38,17 +38,17 @@ For VPC targets, their security groups must also allow traffic from this EC2 ins
 For a new EC2 instance, use the version-pinned one-line installer:
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r5/ec2/bootstrap.sh)"
+wget -O outline-ec2-bootstrap.sh https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r8/ec2/bootstrap.sh && sudo env -u OUTLINE_INSTALL_DIR bash ./outline-ec2-bootstrap.sh
 ```
 
-It downloads the tagged source to `/opt/outline-server-installer-v1.12.3-r5`, then starts the EC2 installer. The public IP is auto-detected; arguments after `--` are forwarded to `ec2/install.sh`, including `--rebuild` for an in-place image upgrade.
+It downloads the tagged source to `/opt/outline-server-installer-v1.12.3-r8`, then starts the EC2 installer. It detects the public IP automatically. Arguments after `--` are forwarded to `ec2/install.sh`.
 
-Alternatively, copy the EC2 installer archive to the instance and run:
+Alternatively, copy the [pinned installer archive](https://github.com/ilovefood2/outline-server-installer/releases/download/v1.12.3-r8/outline-server-installer-1.12.3-r8.tar.gz) to the instance and run the EC2 script from the extracted directory.
 
 ```bash
-tar -xzf outline-server-ec2-x86_64-v1.12.3-r1.tar.gz
-cd outline-server-ec2-x86_64-v1.12.3-r1
-sudo ./ec2/install.sh --hostname YOUR_ELASTIC_IP_OR_DNS
+tar -xzf outline-server-installer-1.12.3-r8.tar.gz
+cd outline-server-installer-1.12.3-r8
+sudo ./ec2/install.sh
 ```
 
 The first build can take several minutes. When it finishes, paste the printed Manager JSON into Outline Manager, then create and share access keys.

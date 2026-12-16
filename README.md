@@ -2,12 +2,16 @@
 
 A **Raspberry Pi / ARM64** packaging of [Outline Server](https://github.com/OutlineFoundation/outline-server) (Jigsaw / Outline Foundation).
 
-For an AWS EC2 x86_64 deployment, see [ec2/README.md](ec2/README.md) and use `sudo ./ec2/install.sh`.
+For AWS EC2 x86_64, follow the [EC2 installation guide](ec2/README.md).
 
-The public EC2 bootstrap command is:
+详细中文说明请参阅 [v1.12.3-r8 安装说明](https://github.com/ilovefood2/outline-server-installer/blob/v1.12.3-r8/INSTALL_CN.md)。
+
+Use [installer `v1.12.3-r8`](https://github.com/ilovefood2/outline-server-installer/releases/tag/v1.12.3-r8) for fresh EC2 and Raspberry Pi installs. It uses Node.js 22 LTS and resolves the optional DTrace build warning.
+
+For a fresh EC2 install, download and run the pinned bootstrap. It detects the instance's public IP automatically.
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r5/ec2/bootstrap.sh)"
+wget -O outline-ec2-bootstrap.sh https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r8/ec2/bootstrap.sh && sudo env -u OUTLINE_INSTALL_DIR bash ./outline-ec2-bootstrap.sh
 ```
 
 Official `quay.io/outline/shadowbox` images are **x86_64 only**, and the official installer refuses non-x86 hosts. This project:
@@ -31,9 +35,11 @@ Pinned to Outline Server **v1.12.3** and `outline-ss-server` **v1.7.3**. Upgradi
 | RAM | 2 GB minimum; **4 GB+** preferred for building on-device |
 | Disk | ~4 GB free for build + image |
 | Network | Public IP **or** router port-forward + optional Dynamic DNS |
-| Software | Docker (installer can install it); build needs Node 18 + Go |
+| Software | Docker (installer can install it). Building needs Node.js 22 LTS and Go. |
 
 **32-bit Raspberry Pi OS (`armv7l`) is not supported.**
+
+Linux builds require glibc 2.28 or newer. The installer downloads a checksum-verified Node.js 22 LTS build tool into `/opt/outline-build-tools`. The Shadowbox image also uses Node.js 22 LTS.
 
 Check:
 
@@ -46,17 +52,12 @@ getconf LONG_BIT  # must be 64
 
 ## Quick start (on the Pi)
 
-Copy this folder to the Pi (USB, `scp`, `git clone`, etc.), then:
+Download the [pinned installer archive](https://github.com/ilovefood2/outline-server-installer/releases/download/v1.12.3-r8/outline-server-installer-1.12.3-r8.tar.gz) to the Pi, or copy it over with USB or `scp`. From the directory containing the archive, run the installer.
 
 ```bash
-cd outline_server
-chmod +x install.sh raspberrypi/install.sh scripts/*.sh
-
-# Pi-optimized: port 80 + HTTP POST prefix
+tar -xzf outline-server-installer-1.12.3-r8.tar.gz
+cd outline-server-installer-1.12.3-r8
 sudo ./raspberrypi/install.sh --hostname YOUR_PUBLIC_IP_OR_DDNS
-
-# The main installer now has the same defaults: port 80, POST prefix, LAN access
-sudo ./install.sh --hostname YOUR_PUBLIC_IP_OR_DDNS
 ```
 
 Examples:
@@ -199,13 +200,13 @@ On your home router, forward those ports to the Pi's **LAN IP** (give the Pi a D
 
 ## Build on another machine, run on the Pi
 
-Useful if the Pi is slow or low on RAM (e.g. build on an Apple Silicon Mac or another arm64 box).
+Useful if the Pi is slow or low on RAM. Use an ARM64 Linux machine or an ARM64 Linux VM on Apple Silicon.
 
 **On the build machine (must produce linux/arm64):**
 
 ```bash
 ./scripts/setup_docker.sh          # if needed
-./scripts/setup_build_deps.sh      # Node 18 + Go
+sudo ./scripts/setup_build_deps.sh # Node.js 22 LTS + Go
 ./scripts/build_image.sh           # builds for $(uname -m)
 ./scripts/export_image.sh          # -> outline-shadowbox-aarch64.tar.gz
 scp outline-shadowbox-aarch64.tar.gz pi@raspberrypi:~/
@@ -218,7 +219,7 @@ scp outline-shadowbox-aarch64.tar.gz pi@raspberrypi:~/
 ```bash
 curl -fsSL https://get.docker.com | sudo sh
 gunzip -c outline-shadowbox-aarch64.tar.gz | sudo docker load
-cd outline_server
+cd outline-server-installer-1.12.3-r8
 sudo ./install.sh --skip-build --hostname YOUR_PUBLIC_IP --keys-port 80 --prefix POST%20
 ```
 
@@ -234,7 +235,7 @@ sudo ./install.sh --skip-build --hostname YOUR_PUBLIC_IP --keys-port 80 --prefix
 | `scripts/apply_outline_patches.sh` | Apply all-key prefix and private-LAN target patches idempotently |
 | `scripts/install_server.sh` | ARM-patched installer; defaults to port 80 and `POST%20` |
 | `scripts/setup_docker.sh` | Install Docker |
-| `scripts/setup_build_deps.sh` | Install Node 18, Go, git, build tools |
+| `scripts/setup_build_deps.sh` | Install Node.js 22 LTS, Go, git and build tools |
 | `scripts/install_socat.sh` | Install socat on Debian/Ubuntu or Amazon Linux |
 | `scripts/setup_lan_access.sh` | Configure Pi kernel for LAN proxying |
 | `scripts/client_lan_route.sh` | Print client-side route commands per platform |
