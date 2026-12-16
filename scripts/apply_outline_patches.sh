@@ -43,6 +43,7 @@ SS_SERVER_VERSION="$(cd "${SOURCE_DIR}" && go list -m -f '{{.Version}}' github.c
 
 apply_idempotent_patch "${SERVER_PATCH}"
 apply_idempotent_patch "${ROOT_DIR}/patches/outline-node22-v1.12.3.patch"
+apply_idempotent_patch "${ROOT_DIR}/patches/outline-dtrace-v1.12.3.patch"
 
 log "Vendoring outline-ss-server ${SS_SERVER_VERSION} for the LAN-access patch..."
 (cd "${SOURCE_DIR}" && go mod vendor)

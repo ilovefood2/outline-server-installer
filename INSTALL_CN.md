@@ -1,6 +1,6 @@
 # Outline Server 安装说明书（中文）
 
-本说明对应安装器 `v1.12.3-r7`。它适用于：
+本说明对应安装器 `v1.12.3-r8`。它适用于：
 
 - Raspberry Pi / 其他 64 位 ARM Linux：`aarch64` / `arm64`
 - AWS EC2 x86_64：`x86_64` / `amd64`
@@ -112,13 +112,13 @@ https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
 在 EC2 实例上直接执行：
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)"
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r8/ec2/bootstrap.sh)"
 ```
 
 该命令会：
 
-1. 下载 `v1.12.3-r7` 固定版本。
-2. 解压到 `/opt/outline-server-installer-v1.12.3-r7`。
+1. 下载 `v1.12.3-r8` 固定版本。
+2. 解压到 `/opt/outline-server-installer-v1.12.3-r8`。
 3. 检查 x86_64 架构和操作系统。
 4. 安装 Docker、Node.js、Go、Git 和构建工具。
 5. 构建 `linux/amd64` 的 Shadowbox 镜像。
@@ -128,7 +128,7 @@ sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-s
 如果必须使用特定域名或 Elastic IP，也可以显式传入：
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)" -- --hostname YOUR_ELASTIC_IP_OR_DNS
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r8/ec2/bootstrap.sh)" -- --hostname YOUR_ELASTIC_IP_OR_DNS
 ```
 
 注意：`--` 后面的参数会转发给 EC2 安装器。
@@ -138,7 +138,7 @@ sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-s
 安装结束后执行：
 
 ```bash
-sudo /opt/outline-server-installer-v1.12.3-r7/scripts/status.sh
+sudo /opt/outline-server-installer-v1.12.3-r8/scripts/status.sh
 sudo docker ps -a
 sudo docker logs --tail 100 shadowbox
 sudo docker image inspect localhost/outline/shadowbox:stable \
@@ -159,10 +159,10 @@ sudo docker image inspect localhost/outline/shadowbox:stable \
 ### 4.1 直接从 GitHub 下载固定版本
 
 ```bash
-wget -O outline-server-r7.tar.gz \
-  https://github.com/ilovefood2/outline-server-installer/archive/refs/tags/v1.12.3-r7.tar.gz
-tar -xzf outline-server-r7.tar.gz
-cd outline-server-installer-1.12.3-r7
+wget -O outline-server-r8.tar.gz \
+  https://github.com/ilovefood2/outline-server-installer/archive/refs/tags/v1.12.3-r8.tar.gz
+tar -xzf outline-server-r8.tar.gz
+cd outline-server-installer-1.12.3-r8
 chmod +x install.sh raspberrypi/install.sh scripts/*.sh
 sudo ./raspberrypi/install.sh
 ```
@@ -446,7 +446,7 @@ sudo ./scripts/lan_proxy.sh list
 
 ## 10. 升级到本项目最新稳定构建
 
-安装器仍使用官方 Outline Server `server-v1.12.3`。`v1.12.3-r7` 在已有修复的基础上，把构建主机和 Docker 镜像都升级到 Node.js 22 LTS。此前修复包括：
+安装器仍使用官方 Outline Server `server-v1.12.3`。从 `v1.12.3-r7` 起，构建主机和 Docker 镜像都使用 Node.js 22 LTS。`v1.12.3-r8` 移除了打包时的 DTrace 模块提示。此前修复包括：
 
 - GitHub tag 压缩包目录名识别；
 - Amazon Linux `curl-minimal`/`gnupg2-minimal` 冲突；
@@ -457,7 +457,7 @@ sudo ./scripts/lan_proxy.sh list
 EC2 原地升级：
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)" -- --rebuild
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r8/ec2/bootstrap.sh)" -- --rebuild
 ```
 
 树莓派从项目目录升级：
@@ -500,7 +500,11 @@ Amazon Linux 2023 已预装最小包。使用 `v1.12.3-r3` 或更新版本；不
 
 ### `Node.js 18.x is no longer actively supported`
 
-这条提示来自旧版安装器。Node.js 18 已停止维护，提示后旧脚本会继续执行。使用 `v1.12.3-r7` 时，构建主机和新镜像都使用 Node.js 22 LTS。
+这条提示来自旧版安装器。Node.js 18 已停止维护，提示后旧脚本会继续执行。从 `v1.12.3-r7` 起，构建主机和新镜像都使用 Node.js 22 LTS。
+
+### `dtrace-provider: Can't resolve './src/build'`
+
+旧版打包时可能尝试加载 Restify 使用的可选 DTrace 模块。Restify 在缺少原生模块时会继续启动。安装正在继续时，可以让它完成。从 `v1.12.3-r8` 起，Shadowbox 打包时会排除这个可选模块。
 
 ### `InvalidDefaultArgInFrom`
 
