@@ -9,7 +9,7 @@ For an AWS EC2 x86_64 deployment, see [ec2/README.md](ec2/README.md) and use `su
 The public EC2 bootstrap command is:
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)"
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)"
 ```
 
 Official `quay.io/outline/shadowbox` images are **x86_64 only**, and the official installer refuses non-x86 hosts. This project:
@@ -33,9 +33,11 @@ Pinned to Outline Server **v1.12.3** and `outline-ss-server` **v1.7.3**. Upgradi
 | RAM | 2 GB minimum; **4 GB+** preferred for building on-device |
 | Disk | ~4 GB free for build + image |
 | Network | Public IP **or** router port-forward + optional Dynamic DNS |
-| Software | Docker (installer can install it); build needs Node 18 + Go |
+| Software | Docker (installer can install it). Building needs Node.js 22 LTS and Go. |
 
 **32-bit Raspberry Pi OS (`armv7l`) is not supported.**
+
+Linux builds require glibc 2.28 or newer. The installer downloads a checksum-verified Node.js 22 LTS build tool into `/opt/outline-build-tools`. The Shadowbox image also uses Node.js 22 LTS.
 
 Check:
 
@@ -201,13 +203,13 @@ On your home router, forward those ports to the Pi's **LAN IP** (give the Pi a D
 
 ## Build on another machine, run on the Pi
 
-Useful if the Pi is slow or low on RAM (e.g. build on an Apple Silicon Mac or another arm64 box).
+Useful if the Pi is slow or low on RAM. Use an ARM64 Linux machine or an ARM64 Linux VM on Apple Silicon.
 
 **On the build machine (must produce linux/arm64):**
 
 ```bash
 ./scripts/setup_docker.sh          # if needed
-./scripts/setup_build_deps.sh      # Node 18 + Go
+sudo ./scripts/setup_build_deps.sh # Node.js 22 LTS + Go
 ./scripts/build_image.sh           # builds for $(uname -m)
 ./scripts/export_image.sh          # -> outline-shadowbox-aarch64.tar.gz
 scp outline-shadowbox-aarch64.tar.gz pi@raspberrypi:~/
@@ -236,7 +238,7 @@ sudo ./install.sh --skip-build --hostname YOUR_PUBLIC_IP --keys-port 80 --prefix
 | `scripts/apply_outline_patches.sh` | Apply all-key prefix and private-LAN target patches idempotently |
 | `scripts/install_server.sh` | ARM-patched installer; defaults to port 80 and `POST%20` |
 | `scripts/setup_docker.sh` | Install Docker |
-| `scripts/setup_build_deps.sh` | Install Node 18, Go, git, build tools |
+| `scripts/setup_build_deps.sh` | Install Node.js 22 LTS, Go, git and build tools |
 | `scripts/install_socat.sh` | Install socat on Debian/Ubuntu or Amazon Linux |
 | `scripts/setup_lan_access.sh` | Configure Pi kernel for LAN proxying |
 | `scripts/client_lan_route.sh` | Print client-side route commands per platform |

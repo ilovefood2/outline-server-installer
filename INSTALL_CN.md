@@ -1,10 +1,10 @@
 # Outline Server 安装说明书（中文）
 
-本说明对应本项目当前发布的 `v1.12.3-r6`。它适用于：
+本说明对应安装器 `v1.12.3-r7`。它适用于：
 
 - Raspberry Pi / 其他 64 位 ARM Linux：`aarch64` / `arm64`
 - AWS EC2 x86_64：`x86_64` / `amd64`
-- Ubuntu、Debian、Amazon Linux 2、Amazon Linux 2023
+- Ubuntu、Debian、Amazon Linux 2023
 
 本项目基于官方 Outline Server 稳定版 `server-v1.12.3`，并加入以下功能：
 
@@ -68,7 +68,8 @@ df -h /
 - 4 GB RAM（本地构建更稳定）
 - 20 GB 可用磁盘
 - Docker、Git、Node.js、Go（安装器可自动安装）
-- 构建期间可访问 GitHub、NodeSource、Go 下载站和 Docker 镜像仓库
+- 构建主机的 glibc 为 2.28 或更新版本
+- 构建期间可访问 GitHub、Node.js、Go 下载站和 Docker 镜像仓库
 
 首次构建会下载官方源码和依赖，树莓派可能需要几十分钟；EC2 通常更快。
 
@@ -81,7 +82,7 @@ df -h /
 请选择：
 
 - x86_64 实例，例如 t3、t3a、m5、c5、m7i
-- Ubuntu、Debian 或 Amazon Linux 2/2023
+- Ubuntu、Debian 或 Amazon Linux 2023
 - 公有子网，并且有到 Internet Gateway 的出站路径
 - 建议分配 Elastic IP，避免实例停止/启动后公有 IP 改变
 
@@ -111,13 +112,13 @@ https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
 在 EC2 实例上直接执行：
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)"
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)"
 ```
 
 该命令会：
 
-1. 下载 `v1.12.3-r6` 固定版本。
-2. 解压到 `/opt/outline-server-installer-v1.12.3-r6`。
+1. 下载 `v1.12.3-r7` 固定版本。
+2. 解压到 `/opt/outline-server-installer-v1.12.3-r7`。
 3. 检查 x86_64 架构和操作系统。
 4. 安装 Docker、Node.js、Go、Git 和构建工具。
 5. 构建 `linux/amd64` 的 Shadowbox 镜像。
@@ -127,7 +128,7 @@ sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-s
 如果必须使用特定域名或 Elastic IP，也可以显式传入：
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)" -- --hostname YOUR_ELASTIC_IP_OR_DNS
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)" -- --hostname YOUR_ELASTIC_IP_OR_DNS
 ```
 
 注意：`--` 后面的参数会转发给 EC2 安装器。
@@ -137,7 +138,7 @@ sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-s
 安装结束后执行：
 
 ```bash
-sudo /opt/outline-server-installer-v1.12.3-r6/scripts/status.sh
+sudo /opt/outline-server-installer-v1.12.3-r7/scripts/status.sh
 sudo docker ps -a
 sudo docker logs --tail 100 shadowbox
 sudo docker image inspect localhost/outline/shadowbox:stable \
@@ -158,10 +159,10 @@ sudo docker image inspect localhost/outline/shadowbox:stable \
 ### 4.1 直接从 GitHub 下载固定版本
 
 ```bash
-wget -O outline-server-r5.tar.gz \
-  https://github.com/ilovefood2/outline-server-installer/archive/refs/tags/v1.12.3-r5.tar.gz
-tar -xzf outline-server-r5.tar.gz
-cd outline-server-installer-1.12.3-r5
+wget -O outline-server-r7.tar.gz \
+  https://github.com/ilovefood2/outline-server-installer/archive/refs/tags/v1.12.3-r7.tar.gz
+tar -xzf outline-server-r7.tar.gz
+cd outline-server-installer-1.12.3-r7
 chmod +x install.sh raspberrypi/install.sh scripts/*.sh
 sudo ./raspberrypi/install.sh
 ```
@@ -445,7 +446,7 @@ sudo ./scripts/lan_proxy.sh list
 
 ## 10. 升级到本项目最新稳定构建
 
-本项目当前使用官方 Outline Server 最新稳定版 `server-v1.12.3`，并在 `v1.12.3-r6` 中修复：
+安装器仍使用官方 Outline Server `server-v1.12.3`。`v1.12.3-r7` 在已有修复的基础上，把构建主机和 Docker 镜像都升级到 Node.js 22 LTS。此前修复包括：
 
 - GitHub tag 压缩包目录名识别；
 - Amazon Linux `curl-minimal`/`gnupg2-minimal` 冲突；
@@ -456,7 +457,7 @@ sudo ./scripts/lan_proxy.sh list
 EC2 原地升级：
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)" -- --rebuild
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)" -- --rebuild
 ```
 
 树莓派从项目目录升级：
@@ -499,11 +500,11 @@ Amazon Linux 2023 已预装最小包。使用 `v1.12.3-r3` 或更新版本；不
 
 ### `Node.js 18.x is no longer actively supported`
 
-这是 NodeSource 的弃用提示，不是当前构建失败。官方 `v1.12.3` 源码声明 Node 18；不要在构建过程中执行 `npm audit fix` 或强制升级依赖。
+这条提示来自旧版安装器。Node.js 18 已停止维护，提示后旧脚本会继续执行。使用 `v1.12.3-r7` 时，构建主机和新镜像都使用 Node.js 22 LTS。
 
 ### `InvalidDefaultArgInFrom`
 
-这是 Dockerfile 对未展开 `NODE_IMAGE` 默认值的静态提示。Taskfile 会显式传入按架构固定的 Node 镜像；只要后续显示 `FINISHED` 并成功打出镜像，该警告可忽略。
+旧版 Dockerfile 的 `NODE_IMAGE` 没有默认值。新版 Dockerfile 直接使用按摘要固定的多架构 Node.js 镜像。
 
 ### 安装一直停在 `Waiting for Outline server to be healthy`
 

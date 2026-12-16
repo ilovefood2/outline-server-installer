@@ -1,0 +1,83 @@
+diff --git a/.nvmrc b/.nvmrc
+index a77793e..b03f408 100644
+--- a/.nvmrc
++++ b/.nvmrc
+@@ -1 +1 @@
+-lts/hydrogen
++lts/jod
+diff --git a/package-lock.json b/package-lock.json
+index b4d82a7..d40ecd8 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -34,7 +34,7 @@
+         "webpack-cli": "^5.1.4"
+       },
+       "engines": {
+-        "node": "18.x.x"
++        "node": "22.x"
+       }
+     },
+     "node_modules/@aashutoshrathi/word-wrap": {
+diff --git a/package.json b/package.json
+index bbf324d..ef48f2c 100644
+--- a/package.json
++++ b/package.json
+@@ -29,7 +29,7 @@
+     "postinstall": "go build github.com/go-task/task/v3/cmd/task"
+   },
+   "engines": {
+-    "node": "18.x.x"
++    "node": "22.x"
+   },
+   "workspaces": [
+     "src/*"
+diff --git a/src/shadowbox/Taskfile.yml b/src/shadowbox/Taskfile.yml
+index fb72a9b..7a2eae9 100644
+--- a/src/shadowbox/Taskfile.yml
++++ b/src/shadowbox/Taskfile.yml
+@@ -76,17 +76,9 @@ tasks:
+       IMAGE_NAME: '{{.IMAGE_NAME | default "localhost/outline/shadowbox"}}'
+       TARGET_ARCH: '{{.TARGET_ARCH | default "x86_64"}}'
+       IMAGE_ROOT: '{{joinPath .OUTPUT_BASE "image_root" .TARGET_ARCH}}'
+-      # Newer node images have no valid content trust data.
+-      # Pin the image node:16.18.0-alpine3.16 by hash.
+-      # See image at https://hub.docker.com/_/node/tags?page=1&name=18.18.0-alpine3.18
+-      NODE_IMAGE: '{{get
+-          (dict
+-            "x86_64" "node@sha256:a0b787b0d53feacfa6d606fb555e0dbfebab30573277f1fe25148b05b66fa097"
+-            "arm64" "node@sha256:b4b7a1dd149c65ee6025956ac065a843b4409a62068bd2b0cbafbb30ca2fab3b"
+-          ) .TARGET_ARCH
+-        }}'
+     env:
+-      DOCKER_CONTENT_TRUST: '{{.DOCKER_CONTENT_TRUST | default "1"}}'
++      # The Dockerfile pins the multi-platform base by digest.
++      DOCKER_CONTENT_TRUST: '{{.DOCKER_CONTENT_TRUST | default "0"}}'
+       # Enable Docker BuildKit (https://docs.docker.com/develop/develop-images/build_enhancements)
+       DOCKER_BUILDKIT: 1
+     cmds:
+@@ -103,7 +95,6 @@ tasks:
+       # Build image with given root
+       - |
+         "${DOCKER:-docker}" build --force-rm \
+-          --build-arg NODE_IMAGE='{{.NODE_IMAGE}}' \
+           --build-arg VERSION='{{.VERSION}}' \
+           -f '{{joinPath .TASKFILE_DIR "docker" "Dockerfile"}}' \
+           -t '{{.IMAGE_NAME}}' \
+diff --git a/src/shadowbox/docker/Dockerfile b/src/shadowbox/docker/Dockerfile
+index c9d27db..f65046f 100644
+--- a/src/shadowbox/docker/Dockerfile
++++ b/src/shadowbox/docker/Dockerfile
+@@ -15,9 +15,7 @@
+-ARG NODE_IMAGE
+-
+-FROM ${NODE_IMAGE}
++FROM node:22.24.0-alpine3.24@sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75
+ ARG VERSION
+-
++
+ # Save metadata on the software versions we are using.
+-LABEL shadowbox.node_version=16.18.0
++LABEL shadowbox.node_version=22.24.0
+-
++
+ LABEL shadowbox.github.release=${VERSION}

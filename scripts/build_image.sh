@@ -14,6 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${SCRIPT_DIR}/build_node_env.sh"
 
 IMAGE_TAG="${IMAGE_TAG:-localhost/outline/shadowbox:stable}"
 SOURCE_DIR="${SOURCE_DIR:-}"
@@ -63,7 +64,8 @@ fi
 
 command -v docker >/dev/null || die "Docker is required. Install it first (./scripts/setup_docker.sh)."
 command -v git >/dev/null || die "git is required."
-command -v node >/dev/null || die "Node.js 18+ is required to build. See README."
+[[ "$(node --version 2>/dev/null)" == v22.* ]] \
+  || die "Node.js 22 LTS is required. Run sudo ./scripts/setup_build_deps.sh or provide Node.js 22 with --skip-deps."
 command -v npm >/dev/null || die "npm is required."
 command -v go >/dev/null || die "Go 1.21+ is required to build outline-ss-server."
 
@@ -125,7 +127,7 @@ export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=2048}"
 
 if (( SKIP_NPM == 0 )) || [[ ! -d node_modules ]]; then
   log "Installing npm dependencies (this can take a while on a Pi)..."
-  npm install --no-engine-strict
+  npm install
 fi
 
 # task binary is built by postinstall
@@ -150,7 +152,7 @@ fi
 
 # Taskfile uses TARGET_ARCH to derive Go's GOARCH, so it must receive the
 # normalized architecture name (arm64 or x86_64).
-"${TASK_BIN}" shadowbox:docker:build \
+DOCKER_DEFAULT_PLATFORM="${DOCKER_PLATFORM}" "${TASK_BIN}" shadowbox:docker:build \
   IMAGE_NAME="${IMAGE_TAG}" \
   IMAGE_VERSION="${SERVER_VERSION}" \
   TARGET_ARCH="${TASK_ARCH}"

@@ -10,7 +10,7 @@ This installer builds the patched Outline Server image natively on an x86_64 EC2
 ## Supported EC2 hosts
 
 - Architecture: `x86_64` / `amd64` (for example, t3, t3a, c5, m5, or m7i; do not use Graviton/t4g)
-- OS: Ubuntu, Debian, Amazon Linux 2, or Amazon Linux 2023
+- OS: Ubuntu, Debian, or Amazon Linux 2023. On-instance builds require glibc 2.28 or newer.
 - Memory: 4 GB or more recommended for an on-instance build
 - Disk: at least 20 GB free
 
@@ -38,16 +38,16 @@ For VPC targets, their security groups must also allow traffic from this EC2 ins
 For a new EC2 instance, use the version-pinned one-line installer:
 
 ```bash
-sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r6/ec2/bootstrap.sh)"
+sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/ilovefood2/outline-server-installer/v1.12.3-r7/ec2/bootstrap.sh)"
 ```
 
-It downloads the tagged source to `/opt/outline-server-installer-v1.12.3-r6`, then starts the EC2 installer. The public IP is auto-detected; arguments after `--` are forwarded to `ec2/install.sh`, including `--rebuild` for an in-place image upgrade.
+It downloads the tagged source to `/opt/outline-server-installer-v1.12.3-r7`, then starts the EC2 installer. It detects the public IP automatically. Arguments after `--` are forwarded to `ec2/install.sh`.
 
-Alternatively, copy the EC2 installer archive to the instance and run:
+Alternatively, copy the release's source tarball to the instance and run:
 
 ```bash
-tar -xzf outline-server-ec2-x86_64-v1.12.3-r1.tar.gz
-cd outline-server-ec2-x86_64-v1.12.3-r1
+tar -xzf outline-server-installer-1.12.3-r7.tar.gz
+cd outline-server-installer-1.12.3-r7
 sudo ./ec2/install.sh --hostname YOUR_ELASTIC_IP_OR_DNS
 ```
 

@@ -151,7 +151,7 @@ elif (( SKIP_BUILD )); then
   docker pull "${IMAGE_TAG}" || die "Image ${IMAGE_TAG} not available. Build with ./scripts/build_image.sh or load a tarball."
 else
   if (( SKIP_DEPS == 0 )); then
-    log "Installing build dependencies (Node 18, Go, git)..."
+    log "Installing build dependencies (Node.js 22 LTS, Go, git)..."
     bash "${SCRIPT_DIR}/scripts/setup_build_deps.sh"
   fi
 

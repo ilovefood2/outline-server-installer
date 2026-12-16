@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Install Node.js 18, Go, git, and build tools needed to compile Outline Server
+# Install Node.js 22 LTS, Go, git, and build tools needed to compile Outline Server
 # on Debian/Ubuntu or Amazon Linux, for arm64 or x86_64 hosts.
 #
 set -euo pipefail
@@ -11,6 +11,9 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 if [[ "$(id -u)" -ne 0 ]]; then
   die "Run as root: sudo $0"
 fi
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/build_node_env.sh"
 
 PACKAGE_FAMILY=""
 PACKAGE_MANAGER=""
@@ -46,11 +49,11 @@ fi
 
 log "Installing base packages..."
 if [[ "${PACKAGE_FAMILY}" == "deb" ]]; then
-  package_install ca-certificates curl git build-essential python3 openssl gnupg
+  package_install ca-certificates curl git build-essential python3 openssl gnupg tar gzip xz-utils
 else
   # Amazon Linux 2023 includes curl-minimal and gnupg2-minimal by default.
   # Installing their full variants causes DNF to request a conflicting erase.
-  package_install ca-certificates git gcc gcc-c++ make python3 openssl tar gzip
+  package_install ca-certificates git gcc gcc-c++ make python3 openssl tar gzip xz
   if ! command -v curl >/dev/null 2>&1; then
     package_install curl-minimal
   fi
@@ -59,29 +62,43 @@ else
   fi
 fi
 
-# --- Node.js 18 (NodeSource) ---
-if command -v node >/dev/null 2>&1; then
-  NODE_MAJOR="$(node -v | sed -E 's/^v([0-9]+).*/\1/')"
-  if (( NODE_MAJOR >= 18 )); then
-    log "Node.js already present: $(node -v)"
-  else
-    log "Node.js $(node -v) is too old; installing 18.x"
-    if [[ "${PACKAGE_FAMILY}" == "deb" ]]; then
-      curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
-    else
-      curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -
-    fi
-    package_install nodejs
-  fi
-else
-  log "Installing Node.js 18.x..."
-  if [[ "${PACKAGE_FAMILY}" == "deb" ]]; then
-    curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
-  else
-    curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -
-  fi
-  package_install nodejs
+# Install the build tool privately so an existing system Node installation can coexist.
+install_build_node() (
+  umask 022
+  case "$(uname -m)" in
+    aarch64|arm64)
+      node_arch=arm64
+      checksum=2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152
+      ;;
+    x86_64)
+      node_arch=x64
+      checksum=d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
+      ;;
+    *) die "Unsupported architecture for Node.js." ;;
+  esac
+  bindir="${OUTLINE_NODE_DIR%/*}"
+  install -d -m 0755 "${bindir}"
+  work="$(mktemp -d "${bindir}/.node.XXXXXXXX")"
+  trap 'rm -rf "${work}"' EXIT
+  release="node-v${OUTLINE_NODE_VERSION}-linux-${node_arch}"
+  archive="${work}/${release}.tar.xz"
+  curl -fsSL --retry 2 --connect-timeout 15 "https://nodejs.org/dist/v${OUTLINE_NODE_VERSION}/${release}.tar.xz" -o "${archive}"
+  printf '%s  %s\n' "${checksum}" "${archive}" | sha256sum -c -
+  tar --no-same-owner --no-same-permissions -xJf "${archive}" -C "${work}"
+  "${work}/${release}/bin/node" --version >/dev/null \
+    || die "Node.js 22 requires a compatible Linux host (glibc 2.28 or newer). Use a current OS or a prebuilt image."
+  mv -T "${work}/${release}" "${OUTLINE_NODE_DIR}" \
+    || [[ -x "${OUTLINE_NODE_DIR}/bin/node" ]]
+)
+
+if [[ ! -x "${OUTLINE_NODE_DIR}/bin/node" ]]; then
+  getconf GNU_LIBC_VERSION | awk '$1 == "glibc" { split($2, v, "."); ok = v[1] > 2 || (v[1] == 2 && v[2] >= 28) } END { exit !ok }' \
+    || die "Node.js 22 requires glibc 2.28 or newer. Use a current Linux distribution or supply a prebuilt image."
+  log "Installing Node.js ${OUTLINE_NODE_VERSION} LTS for the build..."
+  install_build_node
 fi
+[[ "$("${OUTLINE_NODE_DIR}/bin/node" --version)" == "v${OUTLINE_NODE_VERSION}" ]] \
+  || die "The installed Outline Node.js build tool failed validation: ${OUTLINE_NODE_DIR}"
 
 # --- Go ---
 NEED_GO=1
@@ -118,8 +135,8 @@ fi
 export PATH="/usr/local/go/bin:${PATH}"
 
 log "Versions:"
-node -v
-npm -v
+"${OUTLINE_NODE_DIR}/bin/node" -v
+"${OUTLINE_NODE_DIR}/bin/npm" -v
 go version
 git --version
 
