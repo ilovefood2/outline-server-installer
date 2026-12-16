@@ -1,0 +1,13 @@
+diff --git a/src/shadowbox/webpack.config.js b/src/shadowbox/webpack.config.js
+index 10eaeed..6c6c5eb 100644
+--- a/src/shadowbox/webpack.config.js
++++ b/src/shadowbox/webpack.config.js
+@@ -30,6 +30,8 @@ const config = {
+     __dirname: false,
+   },
+   plugins: [
++    // Restify falls back to no-op probes without the native DTrace module.
++    new webpack.IgnorePlugin({resourceRegExp: /^dtrace-provider$/, contextRegExp: /restify[\\/]lib$/}),
+     // Used by server/version.ts.
+     process.env.SB_VERSION ? new webpack.DefinePlugin({'__VERSION__': JSON.stringify(process.env.SB_VERSION)}): undefined,
+     // WORKAROUND: some of our (transitive) dependencies use node-gently, which hijacks `require`.
